@@ -56,7 +56,7 @@ jobs:
         run: |
           $tag = "unknown"
           try {
-            $img = docker inspect carepulse-api --format '{{.Id}}' 2>$null
+            $img = (docker images carepulse-api -q | Select-Object -First 1)
             if ($img) { $tag = $img }
           } catch {}
           Set-Content -Path .deploy-previous -Value $tag
