@@ -1,0 +1,12 @@
+flowchart LR
+  U[Browser UI] -->|:8080| N[Nginx]
+  N -->|static| UI[carepulse-ui]
+  N -->|clinical /api| A[API replicas]
+  N -->|lab /api| C[Controller]
+  A --> PG[(PostgreSQL volume)]
+  C --> PG
+  C -->|docker.sock allowlisted| D[Docker Engine]
+  D -->|scale| A
+  C -->|HTTP load| N
+  P[Prometheus] -->|scrape| A
+  P -->|scrape| C

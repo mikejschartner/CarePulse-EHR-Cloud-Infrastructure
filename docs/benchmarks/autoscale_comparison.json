@@ -1,0 +1,57 @@
+{
+  "workload": "Mixed clinical activity",
+  "rate_rps": 40,
+  "duration_s": 45,
+  "autoscaling_off": {
+    "id": "a547f124-d653-4910-b908-937e62d89047",
+    "total": 1800,
+    "errors": 0,
+    "avgLatency": 54.35,
+    "p95Latency": 94.06,
+    "p99Latency": 109.69,
+    "peakCpu": 2.03,
+    "peakReplicas": 1,
+    "rate": 40,
+    "duration": 45,
+    "status": "Completed"
+  },
+  "autoscaling_on_observed": {
+    "id": "f21b1546-58ec-43e2-9e6f-4438aa9f9e7f",
+    "status": "Stopped",
+    "total": 1760,
+    "avgLatency": 58.9,
+    "peakReplicas": 1,
+    "scaleEvents": [],
+    "note": "CPU never exceeded target; no scale-up events (honest measurement)."
+  },
+  "capacity_followup": [
+    {
+      "label": "capacity_1_replica",
+      "replicas": 1,
+      "id": "a9d7d9c0-be70-4111-83b0-04b5435fb83d",
+      "status": "Completed",
+      "total": 2000,
+      "errors": 0,
+      "avgLatency": 75.78,
+      "p95Latency": 108.89,
+      "p99Latency": 120.79,
+      "peakCpu": 0.29,
+      "peakReplicas": 1,
+      "elapsed": 40
+    },
+    {
+      "label": "capacity_2_replicas_lb",
+      "replicas": 2,
+      "id": "d928517f-07a7-479a-acb2-a729a489296a",
+      "status": "Completed",
+      "total": 2000,
+      "errors": 0,
+      "avgLatency": 65.0,
+      "p95Latency": 111.03,
+      "p99Latency": 121.91,
+      "peakCpu": 1.04,
+      "peakReplicas": 2,
+      "elapsed": 40
+    }
+  ]
+}

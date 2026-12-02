@@ -1,0 +1,36 @@
+{
+  "workload": "Mixed clinical activity",
+  "rate_rps": 50,
+  "duration_s": 40,
+  "comparison": [
+    {
+      "label": "capacity_1_replica",
+      "replicas": 1,
+      "id": "a9d7d9c0-be70-4111-83b0-04b5435fb83d",
+      "status": "Completed",
+      "total": 2000,
+      "errors": 0,
+      "avgLatency": 75.78,
+      "p95Latency": 108.89,
+      "p99Latency": 120.79,
+      "peakCpu": 0.29,
+      "peakReplicas": 1,
+      "elapsed": 40
+    },
+    {
+      "label": "capacity_2_replicas_lb",
+      "replicas": 2,
+      "id": "d928517f-07a7-479a-acb2-a729a489296a",
+      "status": "Completed",
+      "total": 2000,
+      "errors": 0,
+      "avgLatency": 65.0,
+      "p95Latency": 111.03,
+      "p99Latency": 121.91,
+      "peakCpu": 1.04,
+      "peakReplicas": 2,
+      "elapsed": 40
+    }
+  ],
+  "autoscale_cpu_note": "At 40\u201350 rps of light authenticated GETs, docker stats CPU stayed ~0\u20132%, so CPU-target autoscaling did not add replicas. Capacity comparison uses manual replica counts to show real LB effects."
+}

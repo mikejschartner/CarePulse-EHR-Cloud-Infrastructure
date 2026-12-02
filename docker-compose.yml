@@ -1,0 +1,139 @@
+name: carepulse
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: carepulse
+      POSTGRES_PASSWORD: carepulse
+      POSTGRES_DB: carepulse
+    volumes:
+      - carepulse_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carepulse -d carepulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "5432:5432"
+    networks: [carepulse]
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://carepulse:carepulse@db:5432/carepulse
+      JWT_SECRET: ${JWT_SECRET:-local-dev-change-me-carepulse-2026}
+      ENABLE_LAB: "false"
+      DOCKER_ENABLED: "false"
+      CORS_ORIGINS: http://localhost,http://127.0.0.1,http://localhost:8080
+      FAULT_STATE_PATH: /shared/faults.json
+      PROMETHEUS_URL: http://prometheus:9090
+    volumes:
+      - fault_shared:/shared
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [carepulse]
+
+  controller:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://carepulse:carepulse@db:5432/carepulse
+      JWT_SECRET: ${JWT_SECRET:-local-dev-change-me-carepulse-2026}
+      ENABLE_LAB: "true"
+      DOCKER_ENABLED: "true"
+      COMPOSE_PROJECT: carepulse
+      COMPOSE_FILE: /workspace/docker-compose.yml
+      API_SERVICE_NAME: api
+      CORS_ORIGINS: http://localhost,http://127.0.0.1,http://localhost:8080
+      FAULT_STATE_PATH: /shared/faults.json
+      MAX_RPS: "100"
+      MAX_DURATION_SECONDS: "120"
+      MAX_REPLICAS: "4"
+      MIN_REPLICAS: "1"
+      MAX_CONCURRENT_USERS: "50"
+      PROMETHEUS_URL: http://prometheus:9090
+      PYTHONPATH: /app
+    volumes:
+      - fault_shared:/shared
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose.yml:/workspace/docker-compose.yml:ro
+    working_dir: /app
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [carepulse]
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./carepulse-ui:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+      - controller
+    networks: [carepulse]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    ports:
+      - "9090:9090"
+    networks: [carepulse]
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "8081:8080"
+    networks: [carepulse]
+    profiles: ["metrics-extra"]
+
+  locust:
+    build: ./locust
+    environment:
+      LOCUST_HOST: http://nginx
+    expose:
+      - "8089"
+    depends_on:
+      - nginx
+    networks: [carepulse]
+    profiles: ["locust"]
+
+volumes:
+  carepulse_pg:
+  fault_shared:
+  prom_data:
+
+networks:
+  carepulse:
+    driver: bridge
