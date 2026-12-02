@@ -17,7 +17,7 @@ jobs:
       - name: Pytest
         working-directory: backend
         env:
-          DATABASE_URL: sqlite+pysqlite:///:memory:
+          DATABASE_URL: "sqlite+pysqlite:///:memory:"
           JWT_SECRET: ci-test-secret
           ENABLE_LAB: "false"
           DOCKER_ENABLED: "false"
