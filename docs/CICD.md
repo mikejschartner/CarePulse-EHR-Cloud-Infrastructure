@@ -17,9 +17,15 @@ Workflow: `.github/workflows/ci.yml` (supports `push`, `pull_request`, `workflow
 | 2 | Probe commit `8fd2704` (`docs/benchmarks/push_trigger_probe.txt`) | Push succeeded to `main`; **0** Actions runs / check suites for that SHA |
 | 3 | API: workflow `CI` is `active`; repo Actions enabled; default branch `main` | No suites attached to probe SHA — push events are not enqueueing workflows |
 
-**Status:** GitHub-side / account delivery issue (not a workflow YAML parse error — `workflow_dispatch` and earlier pushes work).  
+**Status:** Intermittent GitHub delivery — several afternoon pushes (including probe `8fd2704`) created **0** check suites despite an active workflow; later the same day push runs resumed (`46947993007`, `46948135500`). Not a YAML parse failure (`workflow_dispatch` always worked).
 
-**Mitigation retained:** run CI manually:
+**Mitigation retained:** if a push creates no run within a few minutes:
+
+```bash
+gh workflow run CI --repo mikejschartner/CarePulse-EHR-Cloud-Infrastructure --ref main
+```
+
+Also:
 
 ```bash
 gh workflow run CI --repo mikejschartner/CarePulse-EHR-Cloud-Infrastructure --ref main
