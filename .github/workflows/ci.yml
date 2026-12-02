@@ -21,6 +21,7 @@ jobs:
           JWT_SECRET: ci-test-secret
           ENABLE_LAB: "false"
           DOCKER_ENABLED: "false"
+          PYTHONPATH: .
         run: |
           pip install -r requirements.txt
           pytest -q
