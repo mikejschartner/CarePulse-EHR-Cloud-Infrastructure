@@ -31,7 +31,7 @@ jobs:
 
   deploy-local:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: [self-hosted, carepulse-local]
     steps:
       - uses: actions/checkout@v4

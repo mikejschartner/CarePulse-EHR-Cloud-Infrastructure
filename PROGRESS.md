@@ -25,8 +25,9 @@
 ## Incomplete / manual follow-ups
 - [ ] Profile pin (GitHub UI) — optional
 - [ ] AWS portfolio hosting update (user will do manually)
-- [ ] CI deploy/rollback re-verify after this push (self-hosted runner)
-- [ ] Terraform `apply` optional — config ready; Compose already running
+- [ ] GitHub **push** triggers for Actions briefly failed to enqueue (manual `workflow_dispatch` used for run 46945425093) — re-check push triggers if it recurs
+- [ ] Terraform `apply` optional — `terraform plan` OK; Compose already running (apply would rewrite `.env`)
+- [ ] Demo video is 5:03 (meets 5–8 min floor); chapter cards pad HPA terminal evidence around live Playwright UI capture
 
 ## Decisions / issues fixed
 - Light GETs never tripped CPU autoscaler — added `/api/load/cpu` + workload option
