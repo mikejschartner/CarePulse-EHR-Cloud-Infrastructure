@@ -49,7 +49,6 @@ jobs:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, carepulse-local, Windows]
-    environment: local-lab
     steps:
       - uses: actions/checkout@v4
       - name: Record previous image tag

@@ -34,7 +34,7 @@ const head=(title,sub,actions='')=>`<div class="page-head"><div><h1>${title}</h1
 const stat=(title,val,sub,icon)=>`<section class="card stat"><div class="stat-top">${title}${ic(icon)}</div><strong>${val}</strong><small>${sub}</small></section>`;
 const note=t=>`<div class="section-note">${ic('info')}<div>${t}</div></div>`;
 const row=(icon,label,val,tag='')=>`<div class="data-row">${ic(icon)}<span class="grow">${label}</span><span class="value">${val}</span>${tag}</div>`;
-const footer=()=>`<div class="footer-note">CarePulse EHR · Fictional data · Local demo · Not for clinical use · Not HIPAA compliant · build local-lab</div>`;
+const footer=()=>`<div class="footer-note">CarePulse EHR · Fictional data · Local demo · Not for clinical use · Not HIPAA compliant · CI build main</div>`;
 const table=(headers,rows)=>`<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" class="empty">No matching results</td></tr>`}</tbody></table></div>`;
 const options=(arr,value)=>arr.map(x=>`<option ${x===value?'selected':''}>${esc(x)}</option>`).join('');
 const input=(label,name,value='',type='text')=>`<label>${label}<input class="field" name="${name}" type="${type}" value="${esc(value)}" required></label>`;
