@@ -16,7 +16,7 @@
 ## Manual / external
 - [ ] AWS portfolio hosting (user)
 - [ ] GitHub profile pin (optional)
-- [ ] GitHub push→Actions delivery still broken on this repo (0 check suites for probe SHA `8fd2704`)
+- [ ] Push→Actions intermittent: probe `8fd2704` got 0 suites; later push/dispatch runs enqueue again — keep `workflow_dispatch` as backup (see `docs/CICD.md`)
 
 ## Key links
 - https://github.com/mikejschartner/CarePulse-EHR-Cloud-Infrastructure
