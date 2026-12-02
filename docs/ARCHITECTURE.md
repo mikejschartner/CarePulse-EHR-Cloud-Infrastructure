@@ -29,9 +29,9 @@ Prometheus scrapes `/api/prometheus` from api and controller. The controller mou
 | Nginx | UI hosting, path routing, load balancing across API replicas |
 | Locust | Optional standalone HTTP load tool (`--profile locust`); primary lab uses controller HTTP generator for bounded, measurable runs |
 | Prometheus | Real scrape metrics from the app |
-| kind/Minikube + HPA | Orchestration / autoscaling demonstration |
-| Terraform | Reproducible local `compose up` |
-| GitHub Actions | Test + image build; optional self-hosted local deploy |
+| kind + HPA | Real autoscaling proof (verified 1→4→1 on CPU stress) |
+| Terraform | Live optional apply + isolated `terraform/sandbox` (safe verify) |
+| GitHub Actions | Pytest + image build; self-hosted deploy; `workflow_dispatch` fallback |
 | PyInstaller | Single `CarePulse.exe` operator UX on Windows |
 
 ## Authentication & security

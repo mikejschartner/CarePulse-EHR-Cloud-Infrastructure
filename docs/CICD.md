@@ -1,36 +1,46 @@
-# CI/CD, self-hosted runner, rollback
+# CI/CD
 
 ## Pipeline
 
-Workflow: `.github/workflows/ci.yml`
+- **Validate** (GitHub-hosted `ubuntu-latest`): pytest + Docker image build  
+- **Deploy** (self-hosted `carepulse-local` Windows runner): `docker compose up -d --build` **without** `-v` (preserves Postgres volume)  
+- Health gate on `http://127.0.0.1:8080/api/health`  
+- On deploy failure: **Rollback** job re-runs `docker compose up -d` and re-checks health  
 
-1. **Pull requests / pushes:** `test` on `ubuntu-latest` — pytest (`PYTHONPATH=.`) + Docker image build. PRs **do not** use the self-hosted runner.
-2. **Push to `main` only:** after tests succeed, `deploy-local` on `[self-hosted, carepulse-local]`.
-3. Deploy runs `docker compose up -d --build` **without** `-v` (DB history preserved).
-4. Health poll `http://127.0.0.1:8080/api/health`.
-5. On failure: rollback step re-runs compose up and re-checks health.
+Workflow: `.github/workflows/ci.yml` (supports `push`, `pull_request`, `workflow_dispatch`).
 
-**YAML gotcha:** quote SQLite URLs (`DATABASE_URL: "sqlite+pysqlite:///:memory:"`) or Actions rejects the workflow file instantly.
+## Push trigger investigation (2026-12-02)
 
-## Register the runner (one-time, $0)
+| Attempt | Action | Result |
+|---|---|---|
+| 1 | Correlate recent `main` commits vs Actions runs | Push-triggered runs stopped after `6e59034` (~17:41Z); later pushes created **0** check suites |
+| 2 | Probe commit `8fd2704` (`docs/benchmarks/push_trigger_probe.txt`) | Push succeeded to `main`; **0** Actions runs / check suites for that SHA |
+| 3 | API: workflow `CI` is `active`; repo Actions enabled; default branch `main` | No suites attached to probe SHA — push events are not enqueueing workflows |
 
-1. Repo → Settings → Actions → Runners → New self-hosted runner → Windows.
-2. Or use the script: `scripts/setup_self_hosted_runner.ps1` (prompts for a registration token from the GitHub UI).
-3. Labels required: `self-hosted`, `carepulse-local`, `Windows`.
-4. Keep the machine awake and the runner service running for deploys.
-5. Optional GitHub Environment `local-lab` with required reviewers for extra protection.
+**Status:** GitHub-side / account delivery issue (not a workflow YAML parse error — `workflow_dispatch` and earlier pushes work).  
 
-## Security
+**Mitigation retained:** run CI manually:
 
-- Untrusted PR code never executes on your PC via this workflow’s deploy job (`if: push && main`).
-- Secrets stay in `.env` on the runner host (not in git).
-- Docker socket remains local to the lab host.
+```bash
+gh workflow run CI --repo mikejschartner/CarePulse-EHR-Cloud-Infrastructure --ref main
+```
 
-## Troubleshoot
+Verified successful test + self-hosted deploy: run `46946209800` (and later dispatch runs).
 
-| Issue | Action |
-|---|---|
-| Deploy queued forever | Start runner; check labels |
-| Health fail | `docker compose logs api controller db` |
-| Rollback | Redeploy last good commit or `git checkout <sha>` + compose up |
-| Tests blocked deploy | Fix pytest on the validate job first |
+## Rollback verification
+
+Local procedure (does not wipe volumes):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify_rollback.ps1
+```
+
+Simulates a bad deploy by stopping API containers, then applies the same compose-up recovery used in CI.
+
+## Self-hosted runner
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup_self_hosted_runner.ps1
+```
+
+Labels: `self-hosted`, `carepulse-local`, `Windows`.

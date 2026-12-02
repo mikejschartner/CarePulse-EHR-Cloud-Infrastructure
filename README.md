@@ -54,14 +54,16 @@ Password for all accounts: `CarePulseDemo2026!`
 
 ### Kubernetes HPA (kind) — autoscaling requirement
 
-Identical in-cluster CPU-stress workload:
+**Controlled CPU-intensive benchmark** (`/api/load/cpu`, in-cluster load pods — not a light clinical GET mix):
 
 | Mode | Peak replicas | Throughput | p95 latency |
 |---|---:|---:|---:|
 | HPA off (pinned 1) | 1 | 20.24 rps | 1401 ms |
 | HPA on (1–4 @ 40% CPU) | 4 | **73.05 rps** | **607 ms** |
 
-**+260.9% throughput** after automatic scale-out. Details: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+- Automatic replicas **1 → 4 → 1** under rising then falling load  
+- **+260.9%** throughput · **−56.7%** p95 latency  
+- Details: [docs/PERFORMANCE.md](docs/PERFORMANCE.md) · raw `docs/benchmarks/hpa_on_vs_off.json`
 
 ### Nginx capacity (Compose, light GET mix)
 

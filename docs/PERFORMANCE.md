@@ -26,7 +26,7 @@ Sequence verified:
 | HPA OFF (`maxReplicas=1`) | 1 | **20.24 rps** | 1181.6 ms | 1401.1 ms |
 | HPA ON (1–4 @ 40%) | 4 | **73.05 rps** | 327.6 ms | 607.2 ms |
 
-**+260.9% throughput** with HPA enabled; p95 improved **1401 → 607 ms**.
+**+260.9% throughput** with HPA enabled; p95 **1401 → 607 ms (−56.7%)**. Label these as a **controlled CPU-intensive benchmark**, not typical interactive EHR traffic.
 
 **Bottleneck note:** `/api/load/cpu` intentionally burns CPU (~60–80 ms/request). Per-request latency has a compute floor near burn time. HPA’s clear win here is **aggregate capacity under concurrency** (less queueing), not magic reduction of the burn itself. Port-forward load tests understated gains; in-cluster Service traffic is the honest path.
 

@@ -1,17 +1,19 @@
-# Terraform (local reproducible bring-up)
+# Terraform
 
-This stack provisions **local** Docker Compose infrastructure only. No cloud account or paid API is used.
+## Live stack (optional)
 
-```bash
-cd terraform
+`terraform/main.tf` can write `.env` and run `docker compose up`. Prefer **not** applying it against an already-running lab if you need to keep the current `.env`.
+
+## Isolated sandbox (verified)
+
+Does **not** touch the live Compose project, Postgres volume, or repo `.env`:
+
+```powershell
+$dir = Join-Path $env:TEMP "carepulse-tf-sandbox"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+cd terraform\sandbox
 terraform init
-terraform apply -var="project_root=C:/Users/YOU/path/to/CarePulse_EHR_Frontend_Admin"
+terraform apply -auto-approve -var="sandbox_dir=$($dir -replace '\\','/')"
 ```
 
-Destroy (stops containers; named volumes with patient/test history are retained unless you remove them):
-
-```bash
-docker compose -f ../docker-compose.yml down
-```
-
-To wipe the database volume intentionally: `docker compose down -v` (destructive).
+Verified: `local_file` + PowerShell `local-exec` wrote marker files under `%TEMP%\carepulse-tf-sandbox` while live `.env` remained unchanged.

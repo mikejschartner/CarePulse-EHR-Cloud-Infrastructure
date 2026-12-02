@@ -1,5 +1,11 @@
 {
-  "generated_at": "2026-12-02T18:53:11Z",
-  "bytes": 2061720,
-  "notes": "Extended assembly: live UI webm/mp4 + real HPA frames + chapter cards"
+  "generated_at": "2026-12-02T19:08:47Z",
+  "bytes": 2050420,
+  "highlights": [
+    "+260.9% throughput",
+    "-56.7% p95",
+    "HPA 1\u21924\u21921",
+    "controlled CPU-intensive benchmark"
+  ],
+  "ui_source": "C:\\Users\\mikej\\AppData\\Local\\Temp\\carepulse_demo_1796237386\\assemble\\ui.mp4"
 }
