@@ -1,47 +1,35 @@
 # CarePulse EHR — Progress Tracker
 
 ## Status overview
-- **Current stage:** Complete (local Compose verified)
+- **Current stage:** Published + CI/CD verified
 - **Last updated:** 2026-12-02
 
 ## Completed
-- [x] FastAPI backend: Argon2 + JWT auth, lockout, RBAC, clinical CRUD, messaging, billing, settings
-- [x] PostgreSQL models, Alembic bootstrap, fictional seed data
-- [x] Frontend wired to `/api` via `api.js` (UI/CSS preserved)
-- [x] Docker Compose: db, api (scalable), controller, nginx, prometheus
-- [x] Real HTTP load tests, docker stats metrics, p95/p99, scale up/down, faults, test persistence/export
-- [x] Pytest auth/RBAC (8 passed)
-- [x] Integration checks against live stack: login, messages round-trip, RBAC, load test, scale 1↔2, UI assets
-- [x] K8s manifests + README (kind/Minikube)
-- [x] Terraform local compose bring-up
-- [x] GitHub Actions CI (+ optional self-hosted deploy job)
-- [x] `CarePulse.exe` built via PyInstaller + `scripts/build_launcher.ps1`
-- [x] Docs: ARCHITECTURE, DEMO_GUIDE, PERFORMANCE, TROUBLESHOOTING, README
+- [x] Full local stack (FastAPI, Postgres, Compose, Nginx, Prometheus, controller lab)
+- [x] Frontend wired; UI preserved
+- [x] Measured capacity benchmarks (1 vs 2 replicas) + honest autoscaler CPU finding
+- [x] Demo MP4 + thumbnail (`docs/demo/`)
+- [x] Learning / interview / CICD / performance docs
+- [x] GitHub repo: https://github.com/mikejschartner/CarePulse-EHR-Cloud-Infrastructure
+- [x] Self-hosted runner `carepulse-local` online
+- [x] CI validate + deploy-local succeeded (run 46934104546)
+- [x] Portfolio updated: CarePulse lead project + embedded video
+  - https://github.com/mikejschartner/Mike-Schartner-Portfolio
 
-## Verified in this environment
-- `docker compose up` healthy (api, controller, db, nginx, prometheus)
-- Patient→doctor→patient messaging through PostgreSQL
-- Admin load test produced measured requests/latency (example: 40 req, ~23 ms avg)
-- Compose scale api 1→2→1 via controller (docker.sock, not exposed to browser)
-- `CarePulse.exe` artifact present at repo root
+## Verified
+- Pytest on GitHub-hosted runner; deploy on self-hosted Windows runner
+- Post-deploy `/api/health` OK; UI served
+- Messaging, RBAC, scale, load tests (prior session + benchmarks)
 
-## Incomplete / unverified here
-- [ ] kind/Minikube cluster apply + HPA live exercise (manifests ready; cluster not created in this session)
-- [ ] `terraform apply` end-to-end (config ready)
-- [ ] GitHub Actions run on a remote repo / self-hosted runner registration
-- [ ] Side-by-side autoscaling on vs off portfolio numbers (methodology documented; run & paste into `docs/PERFORMANCE.md` before interviews)
-- [ ] Locust profile smoke (`--profile locust`) — optional; controller generator is primary
-- [ ] cAdvisor profile on Docker Desktop Windows (optional; docker stats used instead)
+## Incomplete / manual follow-ups
+- [ ] Profile pin (API pin mutation unavailable with current token scopes) — pin CarePulse in GitHub profile UI if desired
+- [ ] kind/Minikube live HPA exercise (manifests present; tools not installed here)
+- [ ] Terraform binary not installed locally — config ready
+- [ ] Demo video is captioned screenshot montage (~70s), not a live desktop capture of CarePulse.exe click-through
+- [ ] AWS portfolio site update (user will do manually)
 
-## Decisions
-- Vanilla UI kept; API client added without redesign
-- Lab orchestration isolated on `controller` (1 replica); `api` scales independently
-- Docker socket only on controller; allowlisted compose scale/stats/restart
-- Safety caps: 100 rps, 120s, 4 replicas, burst 50
-- Fictional data only; explicitly not HIPAA / not production
-
-## Errors resolved
-- Settings router name collision with `get_settings()` → renamed import
-- EmailStr rejected `.test` domains → plain email strings for demo accounts
-- Controller `working_dir=/workspace` broke imports → `/app` + `COMPOSE_FILE` mount
-- Docker Desktop was stopped at first compose attempt → started and retried
+## Decisions / issues fixed
+- Unquoted `sqlite+pysqlite:///:memory:` broke Actions YAML parsing
+- CI needed `PYTHONPATH=.`
+- Docker `{{.Id}}` in workflows is unsafe (Actions expression parser)
+- CPU autoscaler idle on light GETs — documented honestly; capacity compare used manual replicas

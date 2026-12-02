@@ -2,11 +2,15 @@
 
 ## Pipeline
 
-1. **Pull requests / pushes:** `validate` on `ubuntu-latest` — pytest, `docker compose config`, image build. PRs **do not** use the self-hosted runner.
-2. **Push to `main` only:** after validate succeeds, `deploy` on `[self-hosted, carepulse-local, Windows]`.
+Workflow: `.github/workflows/ci.yml`
+
+1. **Pull requests / pushes:** `test` on `ubuntu-latest` — pytest (`PYTHONPATH=.`) + Docker image build. PRs **do not** use the self-hosted runner.
+2. **Push to `main` only:** after tests succeed, `deploy-local` on `[self-hosted, carepulse-local]`.
 3. Deploy runs `docker compose up -d --build` **without** `-v` (DB history preserved).
 4. Health poll `http://127.0.0.1:8080/api/health`.
-5. On failure: rollback step re-runs compose up and re-checks health; appends `docs/DEPLOYMENT_HISTORY.md`.
+5. On failure: rollback step re-runs compose up and re-checks health.
+
+**YAML gotcha:** quote SQLite URLs (`DATABASE_URL: "sqlite+pysqlite:///:memory:"`) or Actions rejects the workflow file instantly.
 
 ## Register the runner (one-time, $0)
 
