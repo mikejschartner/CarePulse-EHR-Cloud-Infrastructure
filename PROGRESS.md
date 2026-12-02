@@ -1,35 +1,36 @@
 # CarePulse EHR — Progress Tracker
 
 ## Status overview
-- **Current stage:** Published + CI/CD verified
+- **Current stage:** E2E verified · real kind HPA · live demo video · docs updated
 - **Last updated:** 2026-12-02
 
 ## Completed
 - [x] Full local stack (FastAPI, Postgres, Compose, Nginx, Prometheus, controller lab)
 - [x] Frontend wired; UI preserved
-- [x] Measured capacity benchmarks (1 vs 2 replicas) + honest autoscaler CPU finding
-- [x] Demo MP4 + thumbnail (`docs/demo/`)
-- [x] Learning / interview / CICD / performance docs
-- [x] GitHub repo: https://github.com/mikejschartner/CarePulse-EHR-Cloud-Infrastructure
-- [x] Self-hosted runner `carepulse-local` online
-- [x] CI validate + deploy-local succeeded (run 46934104546)
-- [x] Portfolio updated: CarePulse lead project + embedded video
-  - https://github.com/mikejschartner/Mike-Schartner-Portfolio
+- [x] Real Kubernetes HPA on kind (scale 1→4→1) with metrics-server
+- [x] HPA on vs off measured (+260.9% throughput in-cluster)
+- [x] Compose CPU normalization + CPU stress workload (real scale events)
+- [x] Reliability: fault/recovery, 401/403, DB persist across API restart
+- [x] Browser E2E (3 roles, messaging, admin diagnostics)
+- [x] Live demo MP4 (Playwright UI + kubectl HPA frames) in `docs/demo/`
+- [x] GitHub repo + self-hosted CI path
+- [x] Portfolio flagship project (prior); refresh after this push
 
 ## Verified
-- Pytest on GitHub-hosted runner; deploy on self-hosted Windows runner
-- Post-deploy `/api/health` OK; UI served
-- Messaging, RBAC, scale, load tests (prior session + benchmarks)
+- kind HPA: `docs/benchmarks/hpa_on_vs_off.json`, `hpa_autoscaling_results.json`
+- Compose auto history + `compose_auto_on_vs_off.json`
+- Reliability: `docs/benchmarks/reliability_results.json`
+- Scripts: `scripts/kind_up.ps1`, `hpa_demo.py`, `hpa_compare_incluster.py`, `assemble_demo_video.py`, `e2e_workflows.py`
 
 ## Incomplete / manual follow-ups
-- [ ] Profile pin (API pin mutation unavailable with current token scopes) — pin CarePulse in GitHub profile UI if desired
-- [ ] kind/Minikube live HPA exercise (manifests present; tools not installed here)
-- [ ] Terraform binary not installed locally — config ready
-- [ ] Demo video is captioned screenshot montage (~70s), not a live desktop capture of CarePulse.exe click-through
-- [ ] AWS portfolio site update (user will do manually)
+- [ ] Profile pin (GitHub UI) — optional
+- [ ] AWS portfolio hosting update (user will do manually)
+- [ ] CI deploy/rollback re-verify after this push (self-hosted runner)
+- [ ] Terraform `apply` optional — config ready; Compose already running
 
 ## Decisions / issues fixed
-- Unquoted `sqlite+pysqlite:///:memory:` broke Actions YAML parsing
-- CI needed `PYTHONPATH=.`
-- Docker `{{.Id}}` in workflows is unsafe (Actions expression parser)
-- CPU autoscaler idle on light GETs — documented honestly; capacity compare used manual replicas
+- Light GETs never tripped CPU autoscaler — added `/api/load/cpu` + workload option
+- Docker Desktop CPU% is host-wide — normalize × `os.cpu_count()` for Compose targets
+- Port-forward bottleneck hid HPA gains — compare uses in-cluster load pods
+- kind metrics-server needs `--kubelet-insecure-tls`
+- Demo video replaced montage with live Playwright + real HPA frames

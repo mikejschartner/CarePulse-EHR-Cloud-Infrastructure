@@ -4,16 +4,12 @@ metadata:
   name: api
   namespace: carepulse
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels: { app: api }
   template:
     metadata:
       labels: { app: api }
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/path: /api/prometheus
-        prometheus.io/port: "8000"
     spec:
       containers:
         - name: api
@@ -35,11 +31,21 @@ spec:
             - containerPort: 8000
           readinessProbe:
             httpGet: { path: /api/health, port: 8000 }
-            initialDelaySeconds: 5
+            initialDelaySeconds: 3
             periodSeconds: 5
           resources:
-            requests: { cpu: "100m", memory: "128Mi" }
-            limits: { cpu: "500m", memory: "512Mi" }
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: faults
+              mountPath: /shared
+      volumes:
+        - name: faults
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -70,9 +76,17 @@ spec:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 65
+          averageUtilization: 40
   behavior:
-    scaleDown:
-      stabilizationWindowSeconds: 30
     scaleUp:
       stabilizationWindowSeconds: 5
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 15
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 30

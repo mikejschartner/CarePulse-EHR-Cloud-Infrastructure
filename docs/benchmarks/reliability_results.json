@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-02T18:44:03.452445+00:00",
+  "fault_injected": "Application error",
+  "recovery": {
+    "ok": true,
+    "results": [
+      {
+        "service": "api",
+        "ok": true,
+        "at": "2026-12-02T18:43:44.923737+00:00"
+      }
+    ]
+  },
+  "fault_after_recovery": "None",
+  "record_marker": "reliability-1796237008",
+  "record_persisted_after_api_restart": true,
+  "unauthorized_without_token": "401",
+  "services_after": [
+    {
+      "name": "EHR frontend / Nginx",
+      "detail": "1 container(s) \u00b7 compose",
+      "icon": "box",
+      "status": "Healthy",
+      "service": "nginx"
+    },
+    {
+      "name": "Backend API",
+      "detail": "1 API replicas \u00b7 local",
+      "icon": "server",
+      "status": "Healthy",
+      "service": "api"
+    },
+    {
+      "name": "PostgreSQL",
+      "detail": "1 container(s) \u00b7 compose",
+      "icon": "database",
+      "status": "Healthy",
+      "service": "db"
+    },
+    {
+      "name": "Prometheus",
+      "detail": "1 container(s) \u00b7 compose",
+      "icon": "activity",
+      "status": "Healthy",
+      "service": "prometheus"
+    },
+    {
+      "name": "Traffic generator",
+      "detail": "controller HTTP load",
+      "icon": "activity",
+      "status": "Healthy",
+      "service": "controller-load"
+    }
+  ]
+}

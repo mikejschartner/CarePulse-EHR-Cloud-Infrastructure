@@ -2,39 +2,67 @@
 
 ## Method
 
-- Generator: controller issues real HTTP requests through Nginx.
-- Samples each second: RPS, errors, avg / running p95 / p99, docker stats CPU/memory, replica count.
-- Persisted in PostgreSQL `performance_tests`.
+- Generator: controller issues real HTTP requests through Nginx (Compose) or in-cluster load pods (kind).
+- Samples: RPS, errors, avg / p95 / p99, CPU/memory, replica count, scale events.
+- Persisted in PostgreSQL `performance_tests` for Compose lab runs.
 - Caps: ≤100 rps, ≤120s, ≤4 replicas.
 
-## Autoscaling (CPU target)
+## Kubernetes HPA (kind) — primary autoscaling proof
 
-Identical ~40 rps / 45s mixed workload:
+Cluster: `kind` / namespace `carepulse` · HPA target **40% CPU** · min 1 · max 4 · API requests `100m` CPU.
 
-| Mode | Requests | Errors | Avg ms | p95 ms | p99 ms | Peak replicas | Scale events |
-|---|---:|---:|---:|---:|---:|---:|---|
-| Auto OFF (max=1) | 1800 | 0 | 54.4 | 94.1 | 109.7 | 1 | none |
-| Auto ON (target 40%) | 1760 (stopped near end) | 0 | 58.9 | — | — | 1 | **none** |
+Sequence verified:
 
-**Finding:** docker stats CPU stayed ~0–2% on this light authenticated GET mix, so the CPU threshold never tripped. That is a real measurement, not a missing feature — CPU-based HPA needs CPU-bound work or a lower/different signal. Manual scale and Nginx LB remain verified separately.
+1. Start at **1** ready API replica  
+2. Sustained `/api/load/cpu` traffic  
+3. HPA desired replicas rose **1 → 2 → 3 → 4** with measured CPU ≫ 40%  
+4. New pods became Ready and received traffic  
+5. Traffic stopped → automatic scale-down to **1**
 
-## Capacity / load balancing (manual replicas)
+### Identical workload: HPA off vs on (in-cluster, avoids port-forward bottleneck)
 
-Identical **50 rps / 40s** workload:
+| Mode | Peak replicas | Throughput | Avg latency | p95 |
+|---|---:|---:|---:|---:|
+| HPA OFF (`maxReplicas=1`) | 1 | **20.24 rps** | 1181.6 ms | 1401.1 ms |
+| HPA ON (1–4 @ 40%) | 4 | **73.05 rps** | 327.6 ms | 607.2 ms |
+
+**+260.9% throughput** with HPA enabled; p95 improved **1401 → 607 ms**.
+
+**Bottleneck note:** `/api/load/cpu` intentionally burns CPU (~60–80 ms/request). Per-request latency has a compute floor near burn time. HPA’s clear win here is **aggregate capacity under concurrency** (less queueing), not magic reduction of the burn itself. Port-forward load tests understated gains; in-cluster Service traffic is the honest path.
+
+Raw: `docs/benchmarks/hpa_on_vs_off.json`, `docs/benchmarks/hpa_autoscaling_results.json`.
+
+## Compose lab autoscaler (CPU stress workload)
+
+Docker Desktop reports CPU% of the **whole host**. The controller now normalizes to a one-core scale so targets like 35–65% are meaningful. With **CPU stress autoscaling** workload, Compose auto mode produced real scale events (1↔2) saved in test history.
+
+Raw: `docs/benchmarks/compose_auto_on_vs_off.json`.
+
+## Capacity / load balancing (manual replicas, light GET mix)
+
+Identical **50 rps / 40s** mixed clinical workload:
 
 | Replicas | Requests | Errors | Avg ms | p95 ms | p99 ms |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 2000 | 0 | **75.8** | 108.9 | 120.8 |
 | 2 (least_conn) | 2000 | 0 | **65.0** | 111.0 | 121.9 |
 
-**Finding:** Adding a second API replica cut average latency by ~14% (75.8 → 65.0 ms) with zero errors. p95/p99 stayed similar — tail latency on this laptop is dominated by Docker Desktop networking and per-request auth/DB work, not only single-replica queueing. Bottlenecks identified: (1) Docker Desktop overhead on Windows, (2) light CPU so autoscaler idle, (3) tail latency not fully healed by scale-out alone.
+~**14%** average latency improvement from Nginx load balancing alone.
 
-Raw JSON: `docs/benchmarks/capacity_comparison.json`, `docs/benchmarks/autoscale_comparison.json`.
+## Reliability (verified)
+
+- Unauthorized `/api/patients` → **401**  
+- Patient cannot read `/api/lab/settings` → **403**  
+- Fault inject → recovery clears fault  
+- Clinical record persisted across `docker compose restart api`  
+
+Raw: `docs/benchmarks/reliability_results.json`.
 
 ## Troubleshoot
 
 | Symptom | Action |
 |---|---|
-| Autoscaler idle | Check CPU samples; raise load or lower target; use manual scale for demos |
+| Autoscaler idle on light GETs | Use **CPU stress autoscaling** workload or kind HPA |
+| Compose CPU looks tiny | Host-relative docker stats; controller normalizes × `os.cpu_count()` |
 | Scale fails | Controller docker.sock + compose file mount |
-| Health down | `docker compose logs api db controller` |
+| HPA cpu unknown | Wait for metrics-server; kind needs `--kubelet-insecure-tls` |

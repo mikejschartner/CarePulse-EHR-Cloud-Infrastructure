@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 from typing import Any
 
@@ -74,38 +75,74 @@ def container_stats() -> dict[str, float]:
                 mems.append(float(mem_s.replace("%", "").strip()))
             except Exception:
                 continue
+    # Docker Desktop reports CPU% of the whole host. Normalize to a one-core scale so
+    # lab targets like 35–65% are meaningful on multi-core machines (1 busy core ≈ 100%).
+    raw = sum(cpus) / len(cpus) if cpus else 0.0
+    host_cpus = max(1, os.cpu_count() or 1)
+    normalized = min(100.0, raw * host_cpus)
     return {
-        "cpu_percent": sum(cpus) / len(cpus) if cpus else 0.0,
+        "cpu_percent": normalized,
+        "cpu_percent_raw": raw,
         "memory_percent": sum(mems) / len(mems) if mems else 0.0,
         "replicas": len(ids),
+        "host_cpus": float(host_cpus),
     }
 
 
 def service_health() -> list[dict[str, Any]]:
-    """Best-effort health from docker compose ps."""
+    """Actual health from docker compose ps + inspect health status."""
     services = [
-        ("carepulse-web / nginx", "nginx", "box"),
+        ("EHR frontend / Nginx", "nginx", "box"),
         ("Backend API", settings.api_service_name, "server"),
         ("PostgreSQL", "db", "database"),
-        ("Traffic generator", "locust", "activity"),
         ("Prometheus", "prometheus", "activity"),
     ]
     results = []
     for label, name, icon in services:
-        code, out, _ = _run(_compose_base() + ["ps", "--format", "json", name])
-        status = "Healthy"
-        detail = f"{name} · local"
-        if code != 0:
-            status = "Unknown"
-        else:
-            text = out.lower()
-            if "exit" in text or "dead" in text:
-                status = "Offline"
-            elif "unhealthy" in text:
-                status = "Degraded"
-            elif not out.strip():
-                status = "Idle" if name == "locust" else "Offline"
+        code, out, _ = _run(_compose_base() + ["ps", "-a", "--format", "json", name])
+        status = "Offline"
+        detail = f"{name} · compose"
+        replicas = 0
+        if code == 0 and out.strip():
+            # compose may emit one JSON object per line
+            healthy = 0
+            running = 0
+            total = 0
+            for line in out.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                total += 1
+                low = line.lower()
+                if '"running"' in low or "running" in low:
+                    running += 1
+                if "healthy" in low:
+                    healthy += 1
+                if "unhealthy" in low:
+                    status = "Degraded"
+            replicas = running or total
+            if status != "Degraded":
+                if healthy > 0 or running > 0:
+                    status = "Healthy"
+                elif total > 0:
+                    status = "Offline"
+            detail = f"{replicas} container(s) · compose"
+        if name == settings.api_service_name:
+            detail = f"{get_api_replica_count()} API replicas · compose"
         results.append({"name": label, "detail": detail, "icon": icon, "status": status, "service": name})
+
+    # Traffic generator is the in-process controller load loop (not a separate always-on locust)
+    from app.services import lab_runtime
+
+    results.append(
+        {
+            "name": "Traffic generator",
+            "detail": "controller HTTP load",
+            "icon": "activity",
+            "status": "Healthy" if lab_runtime.STATE.running else "Idle",
+            "service": "controller-load",
+        }
+    )
     return results
 
 

@@ -1,0 +1,83 @@
+{
+  "compose_auto_off": {
+    "id": "cf536efc-7d51-4a3c-9439-7f960bc0a3ef",
+    "total": 100,
+    "errors": 0,
+    "avgLatency": 657.6700373999847,
+    "p95Latency": 992.7316270004667,
+    "peakReplicas": 1,
+    "peakCpu": 100.0,
+    "scaleEvents": []
+  },
+  "compose_auto_on": {
+    "id": "966281ed-6f39-464f-8b0c-b484a28ea9cd",
+    "total": 1025,
+    "errors": 0,
+    "avgLatency": 596.7354711601001,
+    "p95Latency": 1005.7040230003622,
+    "peakReplicas": 2,
+    "peakCpu": 81.28,
+    "scaleEvents": [
+      {
+        "second": 1,
+        "from": 1,
+        "to": 2,
+        "reason": "CPU above target"
+      },
+      {
+        "second": 2,
+        "from": 2,
+        "to": 1,
+        "reason": "Demand reduced"
+      },
+      {
+        "second": 18,
+        "from": 1,
+        "to": 2,
+        "reason": "CPU above target"
+      },
+      {
+        "second": 19,
+        "from": 2,
+        "to": 1,
+        "reason": "Demand reduced"
+      },
+      {
+        "second": 26,
+        "from": 1,
+        "to": 2,
+        "reason": "CPU above target"
+      },
+      {
+        "second": 27,
+        "from": 2,
+        "to": 1,
+        "reason": "Demand reduced"
+      },
+      {
+        "second": 30,
+        "from": 1,
+        "to": 2,
+        "reason": "CPU above target"
+      },
+      {
+        "second": 31,
+        "from": 2,
+        "to": 1,
+        "reason": "Demand reduced"
+      },
+      {
+        "second": 38,
+        "from": 1,
+        "to": 2,
+        "reason": "CPU above target"
+      },
+      {
+        "second": 39,
+        "from": 2,
+        "to": 1,
+        "reason": "Demand reduced"
+      }
+    ]
+  }
+}

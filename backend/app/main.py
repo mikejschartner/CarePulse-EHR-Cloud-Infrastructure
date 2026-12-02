@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
-from app.routers import appointments, auth, billing, lab, messages, patients, records, security_audit
+from app.routers import appointments, auth, billing, lab, load, messages, patients, records, security_audit
 from app.routers import settings as settings_router
 from app.seed import seed_all
 from app.services.fault_state import apply_fault_effects, get_fault
@@ -88,6 +88,7 @@ app.include_router(messages.router)
 app.include_router(billing.router)
 app.include_router(settings_router.router)
 app.include_router(security_audit.router)
+app.include_router(load.router)
 
 # Lab/infrastructure routes only on the controller service (ENABLE_LAB=true)
 if settings.enable_lab:

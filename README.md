@@ -11,7 +11,7 @@ Local **$0** cloud-engineering portfolio lab: a fictional EHR UI connected to a 
 
 [Watch the demo video](docs/demo/carepulse-demo.mp4) · Thumbnail: `docs/demo/carepulse-demo-thumb.jpg`
 
-The MP4 shows roles, messaging, operations/diagnostics, and measured scale-out results with captions.
+The MP4 is a **live Playwright recording** of the running UI plus **real kubectl HPA evidence** captured from kind (not a screenshot montage).
 
 ## Quick start (Windows)
 
@@ -52,14 +52,20 @@ Password for all accounts: `CarePulseDemo2026!`
 
 ## Measured performance (this host)
 
-Identical **50 rps / 40s** mixed clinical workload:
+### Kubernetes HPA (kind) — autoscaling requirement
 
-| API replicas | Requests | Errors | Avg latency | p95 | p99 |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 2000 | 0 | 75.8 ms | 108.9 ms | 120.8 ms |
-| 2 | 2000 | 0 | **65.0 ms** | 111.0 ms | 121.9 ms |
+Identical in-cluster CPU-stress workload:
 
-~**14%** average latency improvement with Nginx load balancing across two replicas. CPU-target autoscaling did **not** add replicas on this light GET mix (docker CPU ~0–2%) — documented honestly in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+| Mode | Peak replicas | Throughput | p95 latency |
+|---|---:|---:|---:|
+| HPA off (pinned 1) | 1 | 20.24 rps | 1401 ms |
+| HPA on (1–4 @ 40% CPU) | 4 | **73.05 rps** | **607 ms** |
+
+**+260.9% throughput** after automatic scale-out. Details: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+### Nginx capacity (Compose, light GET mix)
+
+Identical **50 rps / 40s** mixed clinical workload: 1 replica **75.8 ms** avg → 2 replicas **65.0 ms** avg (~14%). Light GETs alone do not trip CPU autoscaling; use the **CPU stress autoscaling** workload or kind HPA.
 
 ## Security architecture
 

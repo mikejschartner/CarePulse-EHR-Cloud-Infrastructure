@@ -1,0 +1,409 @@
+{
+  "generated_at": "2026-12-02T18:13:08.721007+00:00",
+  "cluster": "kind/carepulse",
+  "hpa_target_cpu": 40,
+  "min_replicas": 1,
+  "max_replicas": 4,
+  "notes": "Real Kubernetes HPA against kind. CPU stress via /api/load/cpu. No fabricated latency. Improvements depend on host capacity.",
+  "phase_a_scale_up_load": {
+    "duration_s": 90,
+    "target_rps": 40,
+    "requests": 1520,
+    "errors": 0,
+    "throughput_rps": 16.5,
+    "avg_latency_ms": 375.3,
+    "p95_latency_ms": 526.2,
+    "samples": [
+      {
+        "t": "2026-12-02T18:09:19.347087+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 1,
+        "readyReplicas": 1,
+        "ok": 0,
+        "err": 0,
+        "avg_latency_ms": 0,
+        "total": 0
+      },
+      {
+        "t": "2026-12-02T18:09:24.468396+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 92,
+        "err": 0,
+        "avg_latency_ms": 347.5,
+        "total": 92
+      },
+      {
+        "t": "2026-12-02T18:09:29.587262+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 176,
+        "err": 0,
+        "avg_latency_ms": 369.6,
+        "total": 176
+      },
+      {
+        "t": "2026-12-02T18:09:34.703840+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 261,
+        "err": 0,
+        "avg_latency_ms": 401.3,
+        "total": 261
+      },
+      {
+        "t": "2026-12-02T18:09:39.820401+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 343,
+        "err": 0,
+        "avg_latency_ms": 356.5,
+        "total": 343
+      },
+      {
+        "t": "2026-12-02T18:09:44.938841+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 429,
+        "err": 0,
+        "avg_latency_ms": 369.1,
+        "total": 429
+      },
+      {
+        "t": "2026-12-02T18:09:50.061439+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "cpu_util_pct": 14,
+        "readyReplicas": 1,
+        "ok": 512,
+        "err": 0,
+        "avg_latency_ms": 387.1,
+        "total": 512
+      },
+      {
+        "t": "2026-12-02T18:09:55.178723+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 2,
+        "cpu_util_pct": 326,
+        "readyReplicas": 1,
+        "ok": 598,
+        "err": 0,
+        "avg_latency_ms": 368.6,
+        "total": 598
+      },
+      {
+        "t": "2026-12-02T18:10:00.296680+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 2,
+        "cpu_util_pct": 326,
+        "readyReplicas": 2,
+        "ok": 680,
+        "err": 0,
+        "avg_latency_ms": 406.9,
+        "total": 680
+      },
+      {
+        "t": "2026-12-02T18:10:05.413841+00:00",
+        "currentReplicas": 1,
+        "desiredReplicas": 2,
+        "cpu_util_pct": 326,
+        "readyReplicas": 2,
+        "ok": 769,
+        "err": 0,
+        "avg_latency_ms": 330.0,
+        "total": 769
+      },
+      {
+        "t": "2026-12-02T18:10:10.531647+00:00",
+        "currentReplicas": 2,
+        "desiredReplicas": 3,
+        "cpu_util_pct": 500,
+        "readyReplicas": 2,
+        "ok": 859,
+        "err": 0,
+        "avg_latency_ms": 352.4,
+        "total": 859
+      },
+      {
+        "t": "2026-12-02T18:10:15.648074+00:00",
+        "currentReplicas": 2,
+        "desiredReplicas": 3,
+        "cpu_util_pct": 500,
+        "readyReplicas": 3,
+        "ok": 948,
+        "err": 0,
+        "avg_latency_ms": 353.8,
+        "total": 948
+      },
+      {
+        "t": "2026-12-02T18:10:20.767105+00:00",
+        "currentReplicas": 2,
+        "desiredReplicas": 3,
+        "cpu_util_pct": 500,
+        "readyReplicas": 3,
+        "ok": 1032,
+        "err": 0,
+        "avg_latency_ms": 397.1,
+        "total": 1032
+      },
+      {
+        "t": "2026-12-02T18:10:25.886973+00:00",
+        "currentReplicas": 3,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 500,
+        "readyReplicas": 3,
+        "ok": 1123,
+        "err": 0,
+        "avg_latency_ms": 326.2,
+        "total": 1123
+      },
+      {
+        "t": "2026-12-02T18:10:31.006273+00:00",
+        "currentReplicas": 3,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 500,
+        "readyReplicas": 4,
+        "ok": 1197,
+        "err": 0,
+        "avg_latency_ms": 448.7,
+        "total": 1197
+      },
+      {
+        "t": "2026-12-02T18:10:36.124365+00:00",
+        "currentReplicas": 3,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 500,
+        "readyReplicas": 4,
+        "ok": 1284,
+        "err": 0,
+        "avg_latency_ms": 373.2,
+        "total": 1284
+      },
+      {
+        "t": "2026-12-02T18:10:41.243492+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 251,
+        "readyReplicas": 4,
+        "ok": 1374,
+        "err": 0,
+        "avg_latency_ms": 358.9,
+        "total": 1374
+      },
+      {
+        "t": "2026-12-02T18:10:46.362063+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 251,
+        "readyReplicas": 4,
+        "ok": 1462,
+        "err": 0,
+        "avg_latency_ms": 381.1,
+        "total": 1462
+      }
+    ],
+    "peak_replicas": 4
+  },
+  "phase_b_post_scale_load": {
+    "duration_s": 45,
+    "target_rps": 40,
+    "requests": 751,
+    "errors": 0,
+    "throughput_rps": 16.3,
+    "avg_latency_ms": 381.8,
+    "p95_latency_ms": 562.2,
+    "samples": [
+      {
+        "t": "2026-12-02T18:10:51.599944+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 251,
+        "readyReplicas": 4,
+        "ok": 0,
+        "err": 0,
+        "avg_latency_ms": 0,
+        "total": 0
+      },
+      {
+        "t": "2026-12-02T18:10:56.717284+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 167,
+        "readyReplicas": 4,
+        "ok": 85,
+        "err": 0,
+        "avg_latency_ms": 379.1,
+        "total": 85
+      },
+      {
+        "t": "2026-12-02T18:11:01.834090+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 167,
+        "readyReplicas": 4,
+        "ok": 169,
+        "err": 0,
+        "avg_latency_ms": 409.2,
+        "total": 169
+      },
+      {
+        "t": "2026-12-02T18:11:06.951535+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 167,
+        "readyReplicas": 4,
+        "ok": 251,
+        "err": 0,
+        "avg_latency_ms": 415.0,
+        "total": 251
+      },
+      {
+        "t": "2026-12-02T18:11:12.085199+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 126,
+        "readyReplicas": 4,
+        "ok": 335,
+        "err": 0,
+        "avg_latency_ms": 388.9,
+        "total": 335
+      },
+      {
+        "t": "2026-12-02T18:11:17.201951+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 126,
+        "readyReplicas": 4,
+        "ok": 423,
+        "err": 0,
+        "avg_latency_ms": 358.9,
+        "total": 423
+      },
+      {
+        "t": "2026-12-02T18:11:22.320722+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 126,
+        "readyReplicas": 4,
+        "ok": 507,
+        "err": 0,
+        "avg_latency_ms": 397.5,
+        "total": 507
+      },
+      {
+        "t": "2026-12-02T18:11:27.438272+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 114,
+        "readyReplicas": 4,
+        "ok": 588,
+        "err": 0,
+        "avg_latency_ms": 343.5,
+        "total": 588
+      },
+      {
+        "t": "2026-12-02T18:11:32.555404+00:00",
+        "currentReplicas": 4,
+        "desiredReplicas": 4,
+        "cpu_util_pct": 114,
+        "readyReplicas": 4,
+        "ok": 676,
+        "err": 0,
+        "avg_latency_ms": 379.5,
+        "total": 676
+      }
+    ],
+    "peak_replicas": 4
+  },
+  "phase_c_scale_down": [
+    {
+      "t": "2026-12-02T18:11:37.671521+00:00",
+      "currentReplicas": 4,
+      "desiredReplicas": 4,
+      "cpu_util_pct": 126,
+      "readyReplicas": 4
+    },
+    {
+      "t": "2026-12-02T18:11:47.787580+00:00",
+      "currentReplicas": 4,
+      "desiredReplicas": 4,
+      "cpu_util_pct": 126,
+      "readyReplicas": 4
+    },
+    {
+      "t": "2026-12-02T18:11:57.905692+00:00",
+      "currentReplicas": 4,
+      "desiredReplicas": 4,
+      "cpu_util_pct": 125,
+      "readyReplicas": 4
+    },
+    {
+      "t": "2026-12-02T18:12:08.024478+00:00",
+      "currentReplicas": 4,
+      "desiredReplicas": 3,
+      "cpu_util_pct": 27,
+      "readyReplicas": 3
+    },
+    {
+      "t": "2026-12-02T18:12:18.141521+00:00",
+      "currentReplicas": 4,
+      "desiredReplicas": 3,
+      "cpu_util_pct": 27,
+      "readyReplicas": 3
+    },
+    {
+      "t": "2026-12-02T18:12:28.255892+00:00",
+      "currentReplicas": 3,
+      "desiredReplicas": 3,
+      "cpu_util_pct": 1,
+      "readyReplicas": 3
+    },
+    {
+      "t": "2026-12-02T18:12:38.373087+00:00",
+      "currentReplicas": 3,
+      "desiredReplicas": 2,
+      "cpu_util_pct": 1,
+      "readyReplicas": 2
+    },
+    {
+      "t": "2026-12-02T18:12:48.489485+00:00",
+      "currentReplicas": 3,
+      "desiredReplicas": 2,
+      "cpu_util_pct": 1,
+      "readyReplicas": 2
+    },
+    {
+      "t": "2026-12-02T18:12:58.606639+00:00",
+      "currentReplicas": 2,
+      "desiredReplicas": 2,
+      "cpu_util_pct": 1,
+      "readyReplicas": 2
+    },
+    {
+      "t": "2026-12-02T18:13:08.721007+00:00",
+      "currentReplicas": 2,
+      "desiredReplicas": 1,
+      "cpu_util_pct": 1,
+      "readyReplicas": 1
+    }
+  ],
+  "scale_up_verified": true,
+  "comparison": {
+    "before_or_during_scale_avg_ms": 375.3,
+    "after_scale_avg_ms": 381.8,
+    "before_peak_replicas": 4,
+    "after_peak_replicas": 4,
+    "latency_delta_ms": 6.5
+  }
+}

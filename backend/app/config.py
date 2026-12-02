@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     # Fault injection flags stored in-process / redis-like file for multi-replica awareness
     fault_state_path: str = "/tmp/carepulse_faults.json"
 
+    # Orchestration: compose (default) or k8s (kind/minikube HPA)
+    orchestrator: str = "compose"  # compose | k8s
+    k8s_namespace: str = "carepulse"
+    k8s_api_deployment: str = "api"
+    k8s_hpa_name: str = "api-hpa"
+    # When true and orchestrator=k8s, rely on HPA instead of controller scale loops
+    k8s_use_hpa: bool = True
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

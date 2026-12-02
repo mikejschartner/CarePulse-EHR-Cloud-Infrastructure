@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-12-02T18:21:42.015170+00:00",
+  "method": "In-cluster Python load pods hitting Service api:8000; avoids port-forward bottleneck",
+  "bottleneck_note": "CPU burn endpoint sets a per-request compute floor. With HPA enabled, more pods raise aggregate throughput under concurrency. Latency per request stays near burn time unless queueing was the dominant cost.",
+  "hpa_off": {
+    "workers": 24,
+    "duration_s": 55,
+    "burn_ms": 60,
+    "requests": 1127,
+    "errors": 0,
+    "throughput_rps": 20.24,
+    "avg_latency_ms": 1181.6,
+    "p95_latency_ms": 1401.1,
+    "peak_replicas": 1
+  },
+  "hpa_on_warmup": {
+    "workers": 24,
+    "duration_s": 55,
+    "burn_ms": 60,
+    "requests": 3228,
+    "errors": 0,
+    "throughput_rps": 58.38,
+    "avg_latency_ms": 410.1,
+    "p95_latency_ms": 797.0,
+    "peak_replicas": 4
+  },
+  "hpa_on": {
+    "workers": 24,
+    "duration_s": 55,
+    "burn_ms": 60,
+    "requests": 4038,
+    "errors": 0,
+    "throughput_rps": 73.05,
+    "avg_latency_ms": 327.6,
+    "p95_latency_ms": 607.2,
+    "peak_replicas": 4
+  },
+  "comparison": {
+    "throughput_rps_off": 20.24,
+    "throughput_rps_on": 73.05,
+    "throughput_delta_pct": 260.9,
+    "p95_ms_off": 1401.1,
+    "p95_ms_on": 607.2,
+    "peak_replicas_off": 1,
+    "peak_replicas_on": 4,
+    "errors_off": 0,
+    "errors_on": 0
+  }
+}

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import SessionLocal
 from app.models import LabSettings, PerformanceTest, SystemLog
-from app.services import docker_ops
+from app.services import orchestrator
 from app.services.fault_state import get_fault, set_fault
 
 logger = logging.getLogger("carepulse.lab")
@@ -27,6 +27,8 @@ WORKLOAD_PATHS = {
     "Patient record lookups": ["/api/health", "/api/patients", "/api/records"],
     "Save medical records": ["/api/health", "/api/records"],
     "Appointment requests": ["/api/health", "/api/appointments"],
+    # CPU-heavy path for real autoscaling demos (bounded burn in /api/load/cpu)
+    "CPU stress autoscaling": ["/api/load/cpu?ms=80", "/api/load/cpu?ms=80", "/api/health"],
 }
 
 
@@ -159,21 +161,38 @@ def _load_policy(db: Session) -> dict[str, Any]:
 
 async def _autoscaler_tick() -> None:
     policy = STATE.policy
+    stats = orchestrator.container_stats()
+    cpu = stats["cpu_percent"]
+    STATE.cpu = cpu
+    STATE.memory = stats["memory_percent"]
+    replicas = stats["replicas"]
+    prev = STATE.replicas
+    STATE.replicas = replicas
+    STATE.peak_replicas = max(STATE.peak_replicas, replicas)
+
+    # Kubernetes HPA: observe replica changes; do not fight the HPA with manual scale calls
+    if settings.orchestrator == "k8s" and settings.k8s_use_hpa and policy.get("auto"):
+        if replicas != prev:
+            event = {
+                "second": STATE.elapsed,
+                "from": prev,
+                "to": replicas,
+                "reason": "Kubernetes HPA",
+            }
+            STATE.scale_events.append(event)
+            STATE.last_scale = time.time()
+            log_event("INFO", f"HPA replicas {prev} → {replicas} · CPU {cpu:.1f}%")
+        return
+
     if not policy.get("auto"):
         return
     now = time.time()
     if now - STATE.last_scale < policy.get("cooldown", 5):
         return
-    stats = docker_ops.container_stats()
-    cpu = stats["cpu_percent"]
-    STATE.cpu = cpu
-    STATE.memory = stats["memory_percent"]
-    replicas = stats["replicas"]
-    STATE.replicas = replicas
     target = policy.get("target", 65)
     if cpu > target and replicas < policy.get("max", settings.max_replicas):
         new = replicas + 1
-        result = docker_ops.scale_api(new)
+        result = orchestrator.scale_api(new)
         if result.get("ok"):
             event = {"second": STATE.elapsed, "from": replicas, "to": new, "reason": "CPU above target"}
             STATE.scale_events.append(event)
@@ -181,9 +200,14 @@ async def _autoscaler_tick() -> None:
             STATE.peak_replicas = max(STATE.peak_replicas, new)
             STATE.last_scale = now
             log_event("INFO", f"Autoscaled {replicas} → {new} · CPU {cpu:.1f}% above target")
-    elif replicas > policy.get("min", 1) and cpu < target * 0.75:
+    # Stronger hysteresis + longer effective cooldown on scale-down to avoid flapping
+    elif (
+        replicas > policy.get("min", 1)
+        and cpu < target * 0.45
+        and now - STATE.last_scale >= max(policy.get("cooldown", 5) * 2, 10)
+    ):
         new = replicas - 1
-        result = docker_ops.scale_api(new)
+        result = orchestrator.scale_api(new)
         if result.get("ok"):
             event = {"second": STATE.elapsed, "from": replicas, "to": new, "reason": "Demand reduced"}
             STATE.scale_events.append(event)
@@ -271,7 +295,7 @@ async def _run_loop() -> None:
             STATE.p95 = _percentile(STATE.latencies, 95)
             STATE.p99 = _percentile(STATE.latencies, 99)
 
-            stats = docker_ops.container_stats()
+            stats = orchestrator.container_stats()
             STATE.cpu = stats["cpu_percent"]
             STATE.memory = stats["memory_percent"]
             STATE.replicas = stats["replicas"]
@@ -327,7 +351,7 @@ async def start_test(rate: int, duration: int, workload: str, fault: str, db: Se
         set_fault(fault if fault in {"None", "API delay", "Database slowdown", "Database unavailable", "Application error"} else "None")
         test_id = str(uuid.uuid4())
         # scale to min before start
-        docker_ops.scale_api(policy["min"])
+        orchestrator.scale_api(policy["min"])
         row = PerformanceTest(
             id=test_id,
             status="Running",
@@ -402,11 +426,11 @@ def record_fault_change(fault: str) -> None:
 def manual_scale(delta: int | None = None, replicas: int | None = None) -> dict[str, Any]:
     if STATE.policy.get("auto") and STATE.running:
         raise RuntimeError("Switch to Manual mode before adjusting replicas during a test")
-    current = docker_ops.get_api_replica_count()
+    current = orchestrator.get_api_replica_count()
     if replicas is None:
         replicas = current + (delta or 0)
     replicas = max(settings.min_replicas, min(settings.max_replicas, replicas))
-    result = docker_ops.scale_api(replicas)
+    result = orchestrator.scale_api(replicas)
     if result.get("ok") and STATE.running:
         STATE.scale_events.append({"second": STATE.elapsed, "from": current, "to": replicas, "reason": "Manual adjustment"})
         STATE.replicas = replicas
@@ -417,8 +441,8 @@ def manual_scale(delta: int | None = None, replicas: int | None = None) -> dict[
 
 
 def snapshot_metrics() -> dict[str, Any]:
-    stats = docker_ops.container_stats()
-    services = docker_ops.service_health()
+    stats = orchestrator.container_stats()
+    services = orchestrator.service_health()
     # Annotate API replicas
     for s in services:
         if s.get("service") == settings.api_service_name:
@@ -453,16 +477,17 @@ def snapshot_metrics() -> dict[str, Any]:
         "logs": STATE.logs[:40],
         "scale_events": STATE.scale_events,
         "test_id": STATE.test_id,
+        "orchestrator": orchestrator.mode(),
+        "hpa": orchestrator.hpa_status(),
     }
 
 
 async def recover_services() -> list[dict[str, Any]]:
     results = []
-    for name in (settings.api_service_name, "db"):
-        r = docker_ops.restart_service(name)
-        entry = {"service": name, "ok": r.get("ok"), "at": datetime.now(timezone.utc).isoformat()}
-        results.append(entry)
-        log_event("INFO" if r.get("ok") else "ERROR", f"Recovery restart {name}: {'ok' if r.get('ok') else 'failed'}")
+    r = orchestrator.restart_api()
+    entry = {"service": settings.api_service_name, "ok": r.get("ok"), "at": datetime.now(timezone.utc).isoformat()}
+    results.append(entry)
+    log_event("INFO" if r.get("ok") else "ERROR", f"Recovery restart API: {'ok' if r.get('ok') else 'failed'}")
     if STATE.running:
         STATE.recovery_results.extend(results)
     set_fault("None")

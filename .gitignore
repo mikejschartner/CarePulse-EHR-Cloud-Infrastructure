@@ -25,5 +25,13 @@ terraform.tfstate.*
 *.tfvars
 docs/demo/frames/
 docs/demo/concat.txt
+docs/demo/raw_record/
+docs/demo/assemble/
+docs/demo/assemble_*/
+docs/demo/hpa_frames/demo-load.json
+*.webm
+terraform/.terraform/
+terraform/*.tfstate*
+backend/**/__pycache__/
 .deploy-previous
 artifacts/
